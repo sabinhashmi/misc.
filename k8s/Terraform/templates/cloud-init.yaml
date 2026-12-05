@@ -1,0 +1,108 @@
+#cloud-config
+#
+# TERRAFORM TEMPLATE — do not edit the rendered output.
+# All ${variable} placeholders are replaced by Terraform's templatefile()
+# before this file is sent to Azure. The rendered result is base64-encoded
+# and passed as VM custom_data (user-data). It runs ONCE on first boot.
+#
+# Progress log on the VM: sudo tail -f /var/log/avira-setup.log
+
+packages:
+  - curl
+  - git
+
+write_files:
+  - path: /opt/avira-setup.sh
+    permissions: '0700'
+    owner: root:root
+    content: |
+      #!/bin/bash
+      # Abort on any error — partial setup is worse than no setup.
+      set -euo pipefail
+
+      # All output (stdout + stderr) goes to the log file.
+      exec > /var/log/avira-setup.log 2>&1
+
+      echo "==========================================="
+      echo " Avira k8s Setup"
+      echo " Started: $(date)"
+      echo "==========================================="
+
+      # ── Step 1: Install k3s ───────────────────────────────────────────────
+      echo ""
+      echo "[1/6] Installing k3s..."
+      curl -sfL https://get.k3s.io | sh -
+      echo "  Done."
+
+      # ── Step 2: Wait for k3s API to be healthy ────────────────────────────
+      echo ""
+      echo "[2/6] Waiting for k3s node to be Ready..."
+      until k3s kubectl get nodes 2>/dev/null | grep -q "Ready"; do
+        echo "  Not ready yet, retrying in 5s..."
+        sleep 5
+      done
+      echo "  k3s is Ready."
+
+      # ── Step 3: Clone Avira repo ──────────────────────────────────────────
+      # oauth2 is a literal keyword for GitLab token-based HTTPS clone.
+      # The token is embedded here by Terraform at apply time.
+      echo ""
+      echo "[3/6] Cloning Avira repo..."
+      git clone https://oauth2:${gitlab_token}@gitlab.com/${gitlab_namespace}/k8s.git /opt/avira
+      echo "  Cloned to /opt/avira"
+
+      # Remove the token from git remote config (security hygiene).
+      # The token is no longer needed after clone.
+      git -C /opt/avira remote set-url origin https://gitlab.com/${gitlab_namespace}/k8s.git
+      echo "  Token removed from git remote."
+
+      # ── Step 4: Patch manifests with actual VM public IP ──────────────────
+      # ingress.yaml and fastapi.yaml use AVIRA_VM_IP as a placeholder.
+      # Replace it with the real static IP that Terraform provisioned.
+      echo ""
+      echo "[4/6] Patching manifests with IP: ${vm_public_ip}..."
+      sed -i 's/AVIRA_VM_IP/${vm_public_ip}/g' /opt/avira/k8s-manifests/ingress.yaml
+      sed -i 's/AVIRA_VM_IP/${vm_public_ip}/g' /opt/avira/k8s-manifests/fastapi.yaml
+      echo "  Manifests patched."
+
+      # ── Step 5: Create Kubernetes secrets ────────────────────────────────
+      echo ""
+      echo "[5/6] Creating Kubernetes secrets..."
+
+      # Allows k3s to pull images from private GitLab Container Registry.
+      k3s kubectl create secret docker-registry gitlab-auth \
+        --docker-server=registry.gitlab.com \
+        --docker-username="${gitlab_username}" \
+        --docker-password="${gitlab_token}" \
+        --docker-email=aviraaviation@gmail.com
+
+      # App secrets — injected as env vars into the FastAPI pod.
+      # These map to the secretKeyRef entries in fastapi.yaml.
+      k3s kubectl create secret generic avira-secrets \
+        "--from-literal=SUPABASE_URL=${supabase_url}" \
+        "--from-literal=SUPABASE_SERVICE_ROLE_KEY=${supabase_service_role_key}" \
+        "--from-literal=TRUSTAP_API_KEY=${trustap_api_key}" \
+        "--from-literal=TRUSTAP_WEBHOOK_SECRET=${trustap_webhook_secret}"
+
+      echo "  Secrets created."
+
+      # ── Step 6: Apply all k8s manifests ──────────────────────────────────
+      echo ""
+      echo "[6/6] Applying k8s manifests..."
+      k3s kubectl apply -f /opt/avira/k8s-manifests/
+      echo "  Manifests applied."
+
+      # ── Done ──────────────────────────────────────────────────────────────
+      echo ""
+      echo "==========================================="
+      echo " Setup complete! $(date)"
+      echo ""
+      echo "  Pilot:    http://pilot.${vm_public_ip}.nip.io"
+      echo "  Supplier: http://supplier.${vm_public_ip}.nip.io"
+      echo "  API:      http://api.${vm_public_ip}.nip.io"
+      echo ""
+      echo "  Check pods: sudo k3s kubectl get pods"
+      echo "==========================================="
+
+runcmd:
+  - ["/opt/avira-setup.sh"]

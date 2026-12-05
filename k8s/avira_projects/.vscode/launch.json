@@ -1,0 +1,48 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "avira_aviations_pilot",
+            "cwd": "avira_aviations_pilot",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "avira_aviations_pilot (profile mode)",
+            "cwd": "avira_aviations_pilot",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "avira_aviations_pilot (release mode)",
+            "cwd": "avira_aviations_pilot",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        },
+        {
+            "name": "avira_aviations_suppliers",
+            "cwd": "avira_aviations_suppliers",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "avira_aviations_suppliers (profile mode)",
+            "cwd": "avira_aviations_suppliers",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "avira_aviations_suppliers (release mode)",
+            "cwd": "avira_aviations_suppliers",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        }
+    ]
+}

@@ -1,0 +1,5 @@
+[flake8]
+max-line-length = 120
+# E221: multiple spaces before operator — intentional alignment in dicts/assignments
+# E501 on long log lines: handled with inline noqa
+extend-ignore = E221

@@ -1,0 +1,38 @@
+# ============================================================================
+# terraform.tfvars.example
+# Copy to terraform.tfvars and fill in real values.
+# terraform.tfvars is git-ignored — NEVER commit it (contains secrets).
+# ============================================================================
+
+# ── Azure ────────────────────────────────────────────────────────────────────
+
+location            = "UK South"
+resource_group_name = "avira-rg"
+vm_size             = "Standard_B2s"   # 2 vCPU / 4 GB RAM — minimum for k3s + 3 pods
+admin_username      = "aviraadmin"
+
+# Generate SSH key on Azure Cloud Shell (one-time):
+#   ssh-keygen -t rsa -b 4096 -f ~/.ssh/avira_key
+# Then paste the PUBLIC key content here:
+#   cat ~/.ssh/avira_key.pub
+ssh_public_key = "ssh-rsa AAAA..."
+
+# ── GitLab ───────────────────────────────────────────────────────────────────
+# Create a Personal Access Token at:
+#   GitLab → Your Avatar → Edit Profile → Access Tokens
+# Required scopes: read_registry, read_repository
+
+gitlab_namespace = "sabinhashmi"
+gitlab_username  = "your-gitlab-username"
+gitlab_token     = "glpat-xxxxxxxxxxxxxxxxxxxx"
+
+# ── Supabase ─────────────────────────────────────────────────────────────────
+# Find at: Supabase Dashboard → Project Settings → API
+
+supabase_url              = "https://xxxxxxxxxxxx.supabase.co"
+supabase_service_role_key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+# ── TrustAp ──────────────────────────────────────────────────────────────────
+
+trustap_api_key        = ""
+trustap_webhook_secret = ""   # Leave empty — development mode skips webhook verification

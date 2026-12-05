@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: supplier
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supplier
+  template:
+    metadata:
+      labels:
+        app: supplier
+    spec:
+      imagePullSecrets:
+        - name: gitlab-auth
+      containers:
+        - name: supplier
+          image: registry.gitlab.com/sabinhashmi/k8s/supplier_build:latest
+          ports:
+            - containerPort: 80
+          args:
+            - nginx
+            - -g
+            - daemon off;
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: supplier-service
+spec:
+  type: NodePort
+  selector:
+    app: supplier
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30002

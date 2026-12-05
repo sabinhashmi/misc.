@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fastapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fastapi
+  template:
+    metadata:
+      labels:
+        app: fastapi
+    spec:
+      imagePullSecrets:
+        - name: gitlab-auth
+      containers:
+        - name: fastapi
+          image: registry.gitlab.com/sabinhashmi/k8s/fastapi_build:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: ENV
+              value: "development"
+            - name: ALLOWED_ORIGIN
+              value: "https://pilot.51.107.11.157.nip.io,https://supplier.51.107.11.157.nip.io"
+            # Secrets — store sensitive values in a k8s Secret (see README comment below)
+            # kubectl create secret generic avira-secrets \
+            #   --from-literal=SUPABASE_URL=... \
+            #   --from-literal=SUPABASE_SERVICE_ROLE_KEY=... \
+            #   --from-literal=TRUSTAP_API_KEY=... \
+            #   --from-literal=TRUSTAP_WEBHOOK_SECRET=...
+            - name: SUPABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: avira-secrets
+                  key: SUPABASE_URL
+            - name: SUPABASE_SERVICE_ROLE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: avira-secrets
+                  key: SUPABASE_SERVICE_ROLE_KEY
+            - name: TRUSTAP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: avira-secrets
+                  key: TRUSTAP_API_KEY
+            - name: TRUSTAP_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: avira-secrets
+                  key: TRUSTAP_WEBHOOK_SECRET
+            - name: TRUSTAP_BASE_URL
+              value: "https://dev.stage.trustap.com/api/v1"
+            - name: TRUSTAP_ACTIONS_URL
+              value: "https://actions.stage.trustap.com"
+            - name: TRUSTAP_REDIRECT_URI
+              value: "https://aviraaviation.com"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fastapi-service
+spec:
+  type: NodePort
+  selector:
+    app: fastapi
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30003

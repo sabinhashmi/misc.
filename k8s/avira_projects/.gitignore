@@ -1,0 +1,92 @@
+# =========================================================
+# General
+# =========================================================
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+Thumbs.db
+.atom/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# =========================================================
+# IDEs
+# =========================================================
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Uncomment if you don't want VS Code settings tracked
+#.vscode/
+
+# =========================================================
+# Dart / Flutter (Monorepo Safe)
+# =========================================================
+
+# Dart tool & pub
+**/.dart_tool/
+**/.pub/
+**/.pub-cache/
+**/.packages
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+
+# Build outputs
+**/build/
+
+# Generated documentation
+**/doc/api/
+
+# =========================================================
+# iOS
+# =========================================================
+**/ios/Flutter/.last_build_id
+**/ios/.symlinks/
+**/ios/Pods/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+
+# Xcode
+**/ios/Runner.xcworkspace/
+**/ios/DerivedData/
+
+# =========================================================
+# Android
+# =========================================================
+**/android/.gradle/
+**/android/local.properties
+**/android/captures/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+
+# =========================================================
+# Symbolication / Obfuscation
+# =========================================================
+**/app.*.symbols
+**/app.*.map.json
+
+# =========================================================
+# Environment files
+# =========================================================
+.env
+**/.env
+*.env
+
+# =========================================================
+# Optional: Melos (if using)
+# =========================================================
+.melos_tool/
+
+# =========================================================
+# Coverage
+# =========================================================
+coverage/
+**/coverage/
+# Added by code-review-graph
+.code-review-graph/

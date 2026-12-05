@@ -1,0 +1,15 @@
+# Terraform internals — auto-generated, never commit
+.terraform/
+.terraform.lock.hcl
+
+# State files — Terraform's memory of what it built in the real world.
+# Committing state exposes resource IDs and potentially secrets.
+# For teams: store state in Azure Blob Storage backend instead.
+terraform.tfstate
+terraform.tfstate.backup
+
+# Secret values — contains API keys, tokens, passwords
+terraform.tfvars
+
+# OCI keys left over from previous provider — remove from repo if tracked
+*.pem

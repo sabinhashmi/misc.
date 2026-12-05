@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pilot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pilot
+  template:
+    metadata:
+      labels:
+        app: pilot
+    spec:
+      imagePullSecrets:
+        - name: gitlab-auth
+      containers:
+        - name: pilot
+          image: registry.gitlab.com/sabinhashmi/k8s/pilot_build:latest
+          ports:
+            - containerPort: 80
+          args:
+            - nginx
+            - -g
+            - daemon off;
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pilot-service
+spec:
+  type: NodePort
+  selector:
+    app: pilot
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30001

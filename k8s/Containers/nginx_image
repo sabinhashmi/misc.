@@ -1,0 +1,8 @@
+FROM nginx:alpine
+RUN rm -f /etc/nginx/conf.d/default.conf
+
+# Reference the "shared" context defined in the command line
+COPY --from=shared nginx_default.conf /etc/nginx/conf.d/default.conf
+
+# Copy everything from the current context (the app folder)
+COPY . /usr/share/nginx/html
